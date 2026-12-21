@@ -1,0 +1,24 @@
+{
+  "name": "myapp-dev",
+  "resources": {
+    "artifact": {
+      "actions": {
+        "users": {
+          "developer": [
+            "READ",
+            "DEPLOY"
+          ]
+        },
+        "groups": {}
+      },
+      "targets": {
+        "myapp-local": {
+          "include_patterns": [
+            "**"
+          ],
+          "exclude_patterns": []
+        }
+      }
+    }
+  }
+}

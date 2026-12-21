@@ -11,6 +11,47 @@ jobs:
       - name: Подготовка нового стенда
         run: |
           echo "ART_PASSWORD=password" >> "$GITHUB_ENV"
+          chmod +x pro*/*.sh
       - name: Настройка репозиториев
         run: bash setup.sh
+      - name: Создать пользователя с ограниченными правами
+        if: always()
+        run: bash pro04-permissions/create.sh
+      - name: PRO 01
+        if: always()
+        run: bash lab.sh 01
+      - name: PRO 02
+        if: always()
+        run: bash lab.sh 02
+      - name: PRO 03
+        if: always()
+        run: bash lab.sh 03
+      - name: PRO 04
+        if: always()
+        run: bash lab.sh 04
+      - name: PRO 05
+        if: always()
+        run: bash lab.sh 05
+      - name: PRO 06
+        if: always()
+        run: bash lab.sh 06
+      - name: PRO 07
+        if: always()
+        run: bash lab.sh 07
+      - name: PRO 08
+        if: always()
+        run: bash lab.sh 08
+      - name: PRO 09
+        if: always()
+        run: bash lab.sh 09
+      - name: Снимок кеша
+        if: always()
+        run: |
+          python -m pip install -q playwright
+          python capture.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cache
+          path: 'shots/*.png'
 
