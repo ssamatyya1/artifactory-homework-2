@@ -12,7 +12,7 @@ jobs:
         run: |
           chmod +x pro*/*.sh
       - name: Настройка репозиториев
-        run: bash setup.sh
+        run: LAB_PERMISSIONS=yes bash setup.sh
       - name: Создать пользователя с ограниченными правами
         if: always()
         run: bash pro04-permissions/create.sh
