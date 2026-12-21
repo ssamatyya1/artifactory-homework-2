@@ -12,10 +12,12 @@ jobs:
         run: |
           chmod +x pro*/*.sh
       - name: Настройка репозиториев
-        run: LAB_PERMISSIONS=yes bash setup.sh
+        run: bash setup.sh
       - name: Создать пользователя с ограниченными правами
         if: always()
-        run: bash pro04-permissions/create.sh
+        run: |
+          python -m pip install -q playwright
+          python pro04-permissions/ui.py
       - name: PRO 01
         if: always()
         run: bash lab.sh 01
@@ -53,4 +55,3 @@ jobs:
         with:
           name: cache
           path: 'shots/*.png'
-
