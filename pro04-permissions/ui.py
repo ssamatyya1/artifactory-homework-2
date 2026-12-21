@@ -50,13 +50,12 @@ with sync_playwright() as pw:
         section('Users')
         click('New User|Create User|Add User|Create New|New|Create')
         inspect_form('user')
-        for field in p.locator('input:visible').all():
-            if field.is_editable() and field.get_attribute('type') in ['text','email','password',None]:
-                key=' '.join(field.get_attribute(k) or '' for k in ('placeholder','id','name','type')).lower()
-                if 'password' in key: field.fill(dev)
-                elif 'mail' in key: field.fill('dev@example.com')
-                elif 'search' not in key: field.fill('developer')
-        click('Save|Create|Create User')
+        fields = p.locator('input[type=text]:visible:not([placeholder])')
+        fields.nth(0).fill('developer')
+        fields.nth(1).fill('dev@example.com')
+        for field in p.locator('input[type=password]:visible').all():
+            field.fill(dev)
+        click('Save')
         p.wait_for_timeout(2000)
         inspect_form('created')
     except Exception as e:
@@ -66,11 +65,61 @@ with sync_playwright() as pw:
         section('Permissions')
         click('New Permission|Create Permission|Add Permission|Create New|New|Create')
         inspect_form('perm')
-        p.locator('input:visible:not([type=checkbox]):not([type=radio]):not([placeholder*=Search])').first.fill('myapp-dev')
-        if not p.get_by_text('myapp-local',exact=True).filter(visible=True).count(): click('Repositories|Artifacts|Next|Add Repositories|Add Repository|Add Resources')
+        p.get_by_placeholder('Enter a unique name').fill('myapp-dev')
+        click('Add Repositories')
         inspect_form('targets')
-        click('myapp-local')
+
+        def select_entry(name):
+            item=p.get_by_text(name,exact=True).filter(visible=True).last
+            row=item.locator('xpath=ancestor::*[@role="row" or self::tr or self::label][1]')
+            if row.count() and row.locator('input[type=checkbox]').count():
+                box=row.locator('input[type=checkbox]').first
+                if not box.is_checked(): box.click(force=True)
+            else:
+                item.click()
+            p.wait_for_timeout(700)
+
+        select_entry('myapp-local')
         inspect_form('local')
+        p.get_by_text(re.compile(r'^(Add|Add Repositories|Apply|Save|OK|Select|Next|Add Selected)
+        inspect_form('added')
+        p.get_by_text('Users',exact=True).filter(visible=True).last.click()
+        inspect_form('users-tab')
+        if p.get_by_text('Add Users',exact=True).filter(visible=True).count(): click('Add Users')
+        inspect_form('choose')
+        select_entry('developer')
+        inspect_form('developer')
+        if p.get_by_text('Add',exact=True).filter(visible=True).count(): click('Add')
+        inspect_form('actions')
+        row=p.locator('[role="row"], tr').filter(has_text='developer').last
+        boxes=row.locator('input[type=checkbox]')
+        if boxes.count()>=5:
+            for i in (0,1):
+                if not boxes.nth(i).is_checked(): boxes.nth(i).click(force=True)
+            inspect_form('rights')
+            click('Create')
+            p.wait_for_timeout(2000)
+    finally:
+        inspect_form('last')
+        browser.close()
+,re.I)).filter(visible=True).last.click()
+        inspect_form('added')
+        p.get_by_text('Users',exact=True).filter(visible=True).last.click()
+        inspect_form('users-tab')
+        if p.get_by_text('Add Users',exact=True).filter(visible=True).count(): click('Add Users')
+        inspect_form('choose')
+        select_entry('developer')
+        inspect_form('developer')
+        if p.get_by_text('Add',exact=True).filter(visible=True).count(): click('Add')
+        inspect_form('actions')
+        row=p.locator('[role="row"], tr').filter(has_text='developer').last
+        boxes=row.locator('input[type=checkbox]')
+        if boxes.count()>=5:
+            for i in (0,1):
+                if not boxes.nth(i).is_checked(): boxes.nth(i).click(force=True)
+            inspect_form('rights')
+            click('Create')
+            p.wait_for_timeout(2000)
     finally:
         inspect_form('last')
         browser.close()
