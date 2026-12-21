@@ -69,36 +69,39 @@ with sync_playwright() as pw:
         click('Add Repositories')
         inspect_form('targets')
 
-        def select_entry(name):
-            item=p.get_by_text(name,exact=True).filter(visible=True).last
-            row=item.locator('xpath=ancestor::*[@role="row" or self::tr or self::label][1]')
-            if row.count() and row.locator('input[type=checkbox]').count():
-                box=row.locator('input[type=checkbox]').first
-                if not box.is_checked(): box.click(force=True)
-            else:
-                item.click()
-            p.wait_for_timeout(700)
-
-        select_entry('myapp-local')
+        p.get_by_placeholder("Search",exact=True).first.fill("myapp-local")
+        p.wait_for_timeout(1200)
+        p.get_by_text("myapp-local",exact=True).last.wait_for()
+        p.mouse.click(799,456)
+        p.wait_for_timeout(500)
+        p.mouse.click(1125,534)
+        p.wait_for_timeout(700)
         inspect_form('local')
-        p.get_by_text(re.compile(r'^(Add|Add Repositories|Apply|Save|OK|Select|Next|Add Selected)$',re.I)).filter(visible=True).last.click()
-        inspect_form('added')
-        p.get_by_text('Users',exact=True).filter(visible=True).last.click()
+        p.get_by_text('1 Selected Repositories', exact=True).wait_for()
+        click('OK')
+        p.mouse.click(719,288)
         inspect_form('users-tab')
         if p.get_by_text('Add Users',exact=True).filter(visible=True).count(): click('Add Users')
         inspect_form('choose')
-        select_entry('developer')
+        item=p.get_by_text('developer',exact=True).filter(visible=True).last
+        item.click()
         inspect_form('developer')
-        if p.get_by_text('Add',exact=True).filter(visible=True).count(): click('Add')
+        if 'Available Users' in p.locator('body').inner_text():
+            p.mouse.click(1125,534)
+            p.wait_for_timeout(800)
+        for label in ('Add','OK','Apply','Next'):
+            if p.get_by_text(label,exact=True).filter(visible=True).count():
+                click(label)
+                break
         inspect_form('actions')
-        row=p.locator('[role="row"], tr').filter(has_text='developer').last
-        boxes=row.locator('input[type=checkbox]')
-        if boxes.count()>=5:
-            for i in (0,1):
-                if not boxes.nth(i).is_checked(): boxes.nth(i).click(force=True)
-            inspect_form('rights')
-            click('Create')
-            p.wait_for_timeout(2000)
+        for action in ['Read','Deploy/Cache']:
+            header=p.get_by_text(action,exact=True).filter(visible=True).last
+            pos=header.bounding_box()
+            usr=p.get_by_text('developer',exact=True).filter(visible=True).last.bounding_box()
+            p.mouse.click(pos['x']+pos['width']/2,usr['y']+usr['height']/2)
+        inspect_form('rights')
+        click('Create')
+        p.wait_for_timeout(2000)
     finally:
         inspect_form('last')
         browser.close()
