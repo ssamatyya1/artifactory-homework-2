@@ -77,14 +77,20 @@ with sync_playwright() as pw:
         p.mouse.click(1125,534)
         p.wait_for_timeout(700)
         inspect_form('local')
-        p.get_by_text('1 Selected Repositories', exact=True).wait_for()
+        p.get_by_text('1 Selected Repository', exact=True).wait_for()
         click('OK')
         p.mouse.click(719,288)
         inspect_form('users-tab')
         if p.get_by_text('Add Users',exact=True).filter(visible=True).count(): click('Add Users')
         inspect_form('choose')
         item=p.get_by_text('developer',exact=True).filter(visible=True).last
-        item.click()
+        if 'Available Users' in p.locator('body').inner_text():
+            p.get_by_placeholder("Search",exact=True).first.fill("developer")
+            p.wait_for_timeout(800)
+            pos=item.bounding_box()
+            p.mouse.click(799,pos['y']+pos['height']/2)
+        else:
+            item.click()
         inspect_form('developer')
         if 'Available Users' in p.locator('body').inner_text():
             p.mouse.click(1125,534)
@@ -94,8 +100,8 @@ with sync_playwright() as pw:
                 click(label)
                 break
         inspect_form('actions')
-        for action in ['Read','Deploy/Cache']:
-            header=p.get_by_text(action,exact=True).filter(visible=True).last
+        for action in ['Read','Deploy/Cache|Deploy |Deploy|Deploy / Cache']:
+            header=p.get_by_text(re.compile('^('+action+')$',re.I)).filter(visible=True).last
             pos=header.bounding_box()
             usr=p.get_by_text('developer',exact=True).filter(visible=True).last.bounding_box()
             p.mouse.click(pos['x']+pos['width']/2,usr['y']+usr['height']/2)
