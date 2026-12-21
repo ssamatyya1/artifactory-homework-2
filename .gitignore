@@ -1,0 +1,8 @@
+.env
+jcr-keys/
+.netrc
+*.tar.gz
+deploy/
+__pycache__/
+*.tmp
+

@@ -1,0 +1,16 @@
+name: Проверка Artifactory OSS
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Подготовка нового стенда
+        run: |
+          echo "ART_PASSWORD=password" >> "$GITHUB_ENV"
+      - name: Настройка репозиториев
+        run: bash setup.sh
+
