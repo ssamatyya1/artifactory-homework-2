@@ -81,28 +81,7 @@ with sync_playwright() as pw:
 
         select_entry('myapp-local')
         inspect_form('local')
-        p.get_by_text(re.compile(r'^(Add|Add Repositories|Apply|Save|OK|Select|Next|Add Selected)
-        inspect_form('added')
-        p.get_by_text('Users',exact=True).filter(visible=True).last.click()
-        inspect_form('users-tab')
-        if p.get_by_text('Add Users',exact=True).filter(visible=True).count(): click('Add Users')
-        inspect_form('choose')
-        select_entry('developer')
-        inspect_form('developer')
-        if p.get_by_text('Add',exact=True).filter(visible=True).count(): click('Add')
-        inspect_form('actions')
-        row=p.locator('[role="row"], tr').filter(has_text='developer').last
-        boxes=row.locator('input[type=checkbox]')
-        if boxes.count()>=5:
-            for i in (0,1):
-                if not boxes.nth(i).is_checked(): boxes.nth(i).click(force=True)
-            inspect_form('rights')
-            click('Create')
-            p.wait_for_timeout(2000)
-    finally:
-        inspect_form('last')
-        browser.close()
-,re.I)).filter(visible=True).last.click()
+        p.get_by_text(re.compile(r'^(Add|Add Repositories|Apply|Save|OK|Select|Next|Add Selected)$',re.I)).filter(visible=True).last.click()
         inspect_form('added')
         p.get_by_text('Users',exact=True).filter(visible=True).last.click()
         inspect_form('users-tab')
