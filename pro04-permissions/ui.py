@@ -29,9 +29,9 @@ with sync_playwright() as pw:
         if '/admin/' not in p.url:
             click('Administration')
             p.wait_for_timeout(2200)
-        for _ in range(7):
-            if not p.get_by_text(re.compile('^(Next|Done)$')).filter(visible=True).count(): break
-            click('Next|Done')
+        if p.locator('[data-cy="walkMePopup"]:visible').count():
+            p.mouse.click(923,245)
+            p.wait_for_timeout(900)
         if not p.get_by_text(name,exact=True).filter(visible=True).count():
             click('User Management')
         click(name)
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         p.wait_for_timeout(2000)
         inspect_form('created')
     except Exception as e:
-        print(type(e).__name__)
+        print(str(e)[:400])
         inspect_form('user-step')
     try:
         section('Permissions')
