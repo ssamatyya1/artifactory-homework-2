@@ -10,7 +10,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Подготовка нового стенда
         run: |
-          echo "ART_PASSWORD=password" >> "$GITHUB_ENV"
           chmod +x pro*/*.sh
       - name: Настройка репозиториев
         run: bash setup.sh
