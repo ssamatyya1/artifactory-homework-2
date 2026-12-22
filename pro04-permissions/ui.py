@@ -12,7 +12,7 @@ Path("shots").mkdir(exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome")
     p = browser.new_page(viewport={"width":1500, "height":1050})
-    p.set_default_timeout(5000)
+    p.set_default_timeout(12000)
 
     def click(label):
         p.get_by_text(re.compile(r'^\s*\+?\s*('+label+r')\s*$',re.I)).filter(visible=True).first.click()
@@ -20,9 +20,7 @@ with sync_playwright() as pw:
 
     def inspect_form(name):
         p.wait_for_timeout(1200)
-        print(name,p.url.split('?')[0], p.locator('body').inner_text()[-1250:])
-        for item in p.locator('input:visible').all():
-            print([item.get_attribute(k) for k in ('type','placeholder','name','id')])
+        print("Этап настройки:", name)
         p.screenshot(path='shots/'+name+'.png',mask=p.locator('input[type=password]').all())
 
     def section(name):
@@ -58,9 +56,9 @@ with sync_playwright() as pw:
         click('Save')
         p.wait_for_timeout(2000)
         inspect_form('created')
-    except Exception as e:
-        print(str(e)[:400])
+    except Exception:
         inspect_form('user-step')
+        raise
     try:
         section('Permissions')
         click('New Permission|Create Permission|Add Permission|Create New|New|Create')
@@ -84,73 +82,51 @@ with sync_playwright() as pw:
         # Вкладка Users. Кнопка «+» рядом с поиском открывает выбор пользователей.
         p.mouse.click(548,454)
         inspect_form('choose')
-        searches=p.get_by_placeholder('Search', exact=True).filter(visible=True)
-        for search in searches.all():
-            if search.is_enabled() and search.is_editable() and search.bounding_box()['x']>550:
-                search.fill('developer')
-                p.wait_for_timeout(800)
-                break
-        item=p.get_by_text('developer',exact=True).filter(visible=True).last
+        # Переносим только developer из левого списка в правый.
+        item = p.get_by_text("developer", exact=True).filter(visible=True).last
         item.wait_for()
-        item.scroll_into_view_if_needed()
-        row=item.locator('xpath=ancestor::*[self::tr or self::label or @role="row"][1]')
-        mark=row.locator('.el-checkbox__inner, .ag-checkbox-input-wrapper').first
+        row = item.locator('xpath=ancestor::*[self::tr or self::label or @role="row"][1]')
+        mark = row.locator('.el-checkbox__inner, .ag-checkbox-input-wrapper').first
         if mark.count() and mark.is_visible():
             mark.click()
         else:
             item.click()
-        inspect_form('developer')
-        # В форме с двумя списками перемещаем только отмеченную строку.
-        if 'Available User' in p.locator('body').inner_text():
-            if '1 Selected User' not in p.locator('body').inner_text():
-                arrows=p.locator("button:visible").filter(has=p.locator('[class*="arrow-right"], [class*="chevron-right"]'))
-                if arrows.count()==1 and arrows.first.is_enabled():
-                    arrows.first.click()
-                else:
-                    p.mouse.click(1125,534)
-                p.wait_for_timeout(700)
-                if '1 Selected User' not in p.locator('body').inner_text():
-                    right=p.get_by_text(re.compile('0 Selected Users')).last
-                    if right.count():
-                        target=right.bounding_box()
-                        start=item.bounding_box()
-                        p.mouse.move(start['x']+start['width']/2,start['y']+8)
-                        p.mouse.down()
-                        p.mouse.move(target['x']+60,target['y']+145,steps=25)
-                        p.mouse.up()
-        inspect_form('selection')
-        for label in ('OK','Add','Apply','Save','Add Users','Select','Next'):
-            button=p.get_by_text(label,exact=True).filter(visible=True).last
-            if button.count() and button.is_enabled():
-                button.click(timeout=2400)
-                p.wait_for_timeout(900)
-                break
-        inspect_form('actions')
-        # Секция Repositories, верхняя строка. Builds остается без прав.
-        read=p.get_by_text("Read",exact=True).filter(visible=True).first
-        deploy=p.get_by_text("Deploy/Cache",exact=True).filter(visible=True).first
-        def ensure_checked(label):
-            parent=label.locator('xpath=ancestor::label[1]')
-            check=parent.locator("input[type=checkbox]")
-            if check.count() and check.is_checked():
-                return
-            if parent.count():
-                parent.click(timeout=2400)
-            else:
-                loc=label.bounding_box()
-                p.mouse.click(loc['x']-18,loc['y']+loc['height']/2)
-            p.wait_for_timeout(500)
-        if item.count() and item.bounding_box()['x'] < 565:
-            check=read.locator('xpath=ancestor::label[1]//input')
-            if check.count() and not check.is_enabled():
-                item.click()
-        ensure_checked(read)
-        ensure_checked(deploy)
-        inspect_form('rights')
-        click('Create')
-        p.wait_for_timeout(3200)
-        p.get_by_text("myapp-dev",exact=True).first.wait_for()
+        p.wait_for_timeout(600)
+        p.mouse.click(750, 481)
+        p.get_by_text(re.compile(r"1 Selected user", re.I)).filter(visible=True).last.wait_for()
+        inspect_form("selection")
+        click("OK")
+        item.wait_for()
+        inspect_form("actions")
+
+        # Для пользователя выбираем права только в секции Repositories.
+        def action(name):
+            label = p.get_by_text(name, exact=True).filter(visible=True).first
+            return label.locator("xpath=ancestor::label[1]")
+
+        read = action("Read")
+        if "is-disabled" in (read.get_attribute("class") or ""):
+            item.click()
+            p.wait_for_timeout(650)
+        if "is-disabled" in (read.get_attribute("class") or ""):
+            user = item.bounding_box()
+            p.mouse.click(320, user["y"] + user["height"]/2)
+            p.wait_for_timeout(800)
+
+        for name in ("Read", "Deploy/Cache"):
+            label = action(name)
+            if "is-checked" not in (label.get_attribute("class") or ""):
+                label.click()
+                p.wait_for_timeout(600)
+        inspect_form("rights")
+        for name in ("Read", "Deploy/Cache", "Delete/Overwrite"):
+            checked = "is-checked" in (action(name).get_attribute("class") or "")
+            print(name, checked)
+            assert checked == (name != "Delete/Overwrite")
+        click("Create")
+        p.wait_for_timeout(3000)
+        p.get_by_text("myapp-dev", exact=True).first.wait_for()
     finally:
-        inspect_form('last')
+        inspect_form("last")
         browser.close()
 
