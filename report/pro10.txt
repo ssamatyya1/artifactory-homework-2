@@ -1,0 +1,7 @@
+./
+./main.py
+./VERSION
+"7.161.26"
+myapp-local	LOCAL	Generic
+HTTP 201
+Опубликовано: myapp-2.tar.gz

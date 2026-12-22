@@ -1,0 +1,4 @@
+$ bash lab.sh 04
+developer PUT: HTTP 201
+developer DELETE: HTTP 403
+admin DELETE: HTTP 204

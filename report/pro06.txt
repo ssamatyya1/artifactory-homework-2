@@ -1,0 +1,8 @@
+$ bash lab.sh 06
+Загрузка 1: HTTP 200, 384581 байт, 0.332853 с
+Загрузка 2: HTTP 200, 384581 байт, 0.007087 с
+{
+  "repo": "maven-central-cache",
+  "path": "/junit/junit/4.13.2/junit-4.13.2.jar",
+  "size": "384581"
+}

@@ -1,0 +1,2 @@
+$ bash lab.sh 07
+myapp-all: HTTP 200, 384581 байт

@@ -1,0 +1,16 @@
+$ bash lab.sh 05
+Опубликовано: myapp-local/myapp/1.2.0/myapp-1.2.0.tar.gz (HTTP 201)
+SHA-256 совпадает: 79567048d8ccd25e8a8883093498a52a060cdb62324692a190721019c3366d91
+pro02-publish/publish.sh: line 5: ART_PASSWORD: Задайте переменную ART_PASSWORD
+Код выхода: 1
+600 /tmp/tmp.OTL4Cbal2u/.netrc
+libs-release-local	LOCAL	Maven
+libs-snapshot-local	LOCAL	Maven
+myapp-dev-local	LOCAL	Generic
+myapp-local	LOCAL	Generic
+myapp-prod-local	LOCAL	Generic
+maven-central	REMOTE	Maven
+maven-remote	REMOTE	Maven
+libs-release	VIRTUAL	Maven
+libs-snapshot	VIRTUAL	Maven
+myapp-all	VIRTUAL	Maven
