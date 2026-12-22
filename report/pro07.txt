@@ -1,2 +1,2 @@
-$ bash lab.sh 07
-myapp-all: HTTP 200, 384581 байт
+$ bash pro07-virtual/check.sh
+myapp-all: HTTP 200, 384581 bytes

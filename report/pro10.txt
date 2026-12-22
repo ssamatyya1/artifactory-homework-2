@@ -1,7 +1,6 @@
-./
-./main.py
-./VERSION
-"7.161.26"
-myapp-local	LOCAL	Generic
+$ bash ../../artpro/pro10-ci/publish-local.sh 16
+Сборка GitHub Actions: myapp-16.tar.gz
+SHA-256 до загрузки: b70f559ad6a21070c8d31299f8649d94cd816fdcbd1d7201e8248419df0f5270
+PUT http://127.0.0.2:8081/artifactory/myapp-local/myapp/16/myapp-16.tar.gz
 HTTP 201
-Опубликовано: myapp-2.tar.gz
+SHA-256 после загрузки: b70f559ad6a21070c8d31299f8649d94cd816fdcbd1d7201e8248419df0f5270

@@ -1,6 +1,6 @@
-$ bash lab.sh 06
-Загрузка 1: HTTP 200, 384581 байт, 0.332853 с
-Загрузка 2: HTTP 200, 384581 байт, 0.007087 с
+$ bash pro06-remote/cache.sh
+GET 1: HTTP 200, 384581 bytes, 4.621933 s
+GET 2: HTTP 200, 384581 bytes, 0.080342 s
 {
   "repo": "maven-central-cache",
   "path": "/junit/junit/4.13.2/junit-4.13.2.jar",

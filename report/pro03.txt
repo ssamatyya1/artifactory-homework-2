@@ -1,7 +1,9 @@
-$ bash lab.sh 03
+$ bash pro03-deploy/deploy.sh
 Последняя версия: 1.1.0
 Развернута версия: 1.1.0
+$ bash pro02-publish/publish.sh 1.1.1
 Опубликовано: myapp-local/myapp/1.1.1/myapp-1.1.1.tar.gz (HTTP 201)
-SHA-256 совпадает: 4a05f6f4773e8c581e31cea303d6ee39207ba5081f9cfa3efdcede73bb921c31
+SHA-256 совпадает: 6df71a727ee30beb0ae074638d6ee42214cb274e26beaabd0f2ce5b934f3226b
+$ bash pro03-deploy/deploy.sh
 Последняя версия: 1.1.1
 Развернута версия: 1.1.1

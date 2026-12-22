@@ -1,62 +1,58 @@
 # Домашнее задание № 2. JFrog Artifactory
 
-Хасаншин Самат Илдарович, группа МИНДА261.
+**Хасаншин Самат Илдарович, МИНДА261**
 
-[Отчет в PDF](report.pdf) · [Результаты проверок](report/) · [Условия заданий](https://github.com/vladoky/artifactory-lab-students) · [Первое ДЗ](https://github.com/ssamatyya1/artifactory-homework)
+[Отчет в PDF](report.pdf) · [Результаты и снимки](report/) · [Условия заданий](https://github.com/vladoky/artifactory-lab-students) · [Задания 01-15](https://github.com/ssamatyya1/artifactory-homework)
 
-## Структура работы
+Работа выполнена на локальном JFrog Artifactory OSS 7.161.26 из заданий 01-15. Я использовал контейнеры `artifactory` и `artifactory-postgres` в Docker Desktop. Команды запускал в Git Bash на Windows. Для подключения использовал адрес обратной связи `127.0.0.2`, поскольку через `localhost` возникали задержки. Оба порта опубликованы тем же контейнером. На порту 8081 работает API, на порту 8082 открывается интерфейс.
 
-| Задание | Что выполняет решение |
-|---|---|
-| [PRO 01](pro01-cleanup/cleanup.sh) | Удаляет старые числовые версии myapp, сохраняя две последние. Перед запуском проверьте адрес хранилища. |
-| [PRO 02](pro02-publish/publish.sh) | Создает архив из main.py и VERSION, проверяет HTTP 201 и SHA-256 после скачивания. |
-| [PRO 03](pro03-deploy/deploy.sh) | Выбирает последнюю версию по номеру, проверяет архив и устанавливает файлы в deploy. |
-| [PRO 04](pro04-permissions/) | Создает учетную запись developer и разрешение myapp-dev. Проверяет загрузку и запрет удаления. |
-| [PRO 05](pro05-secrets/netrc.sh) | Проверяет curl -n с временным .netrc, не меняя домашний каталог пользователя. |
-| [PRO 06](pro06-remote/cache.sh) | Сравнивает время двух запросов JUnit 4.13.2 и проверяет наличие файла в кеше. |
-| [PRO 07](pro07-virtual/check.sh) | Скачивает JUnit через виртуальный myapp-all. |
-| [PRO 08](pro08-promotion/promote.sh) | Копирует готовый архив 1.2.0 из dev в prod и сопоставляет два файла побайтно. |
-| [PRO 09](pro09-pipeline/pipeline.sh) | Объединяет публикацию и развертывание с проверкой версии. |
-| [PRO 10](.github/workflows/publish.yml) | Упаковывает приложение на каждый push в main, сохраняет архив и отправляет его в Artifactory. [Копия для задания](pro10-ci/publish.yml). |
+## Файлы и результаты
 
-## Повторная проверка
+| Задание | Что делает сценарий | Вывод |
+| --- | --- | --- |
+| [PRO 01. Очистка](pro01-cleanup/cleanup.sh) | Сортирует версии и оставляет две последние. На момент проверки остались 1.0.3 и 1.0.4. | [Список версий](report/pro01.txt) |
+| [PRO 02. Публикация](pro02-publish/publish.sh) | Упаковывает [приложение](pro02-publish/myapp/), загружает архив и проверяет его SHA-256. | [Успех и неверный пароль](report/pro02.txt) |
+| [PRO 03. Развертывание](pro03-deploy/deploy.sh) | Находит последнюю версию, проверяет архив и распаковывает файлы в `deploy/`. | [1.1.0 и 1.1.1](report/pro03.txt) |
+| [PRO 04. Права](pro04-permissions/check.sh) | Проверяет загрузку и запрет удаления от имени developer, удаляет тестовый каталог от имени admin. | [Коды HTTP](report/pro04.txt) |
+| [PRO 05. Секреты](pro05-secrets/netrc.sh) | Создает временный файл .netrc с правами 600, выполняет curl -n и удаляет файл. | [Обе проверки](report/pro05.txt) |
+| [PRO 06. Удаленный репозиторий](pro06-remote/cache.sh) | Дважды запрашивает JUnit 4.13.2 и проверяет наличие JAR в кеше. | [Замеры](report/pro06.txt) |
+| [PRO 07. Виртуальный репозиторий](pro07-virtual/check.sh) | Получает JUnit через единый адрес myapp-all. | [Результат GET](report/pro07.txt) |
+| [PRO 08. Перенос в prod](pro08-promotion/promote.sh) | Копирует архив 1.2.0 из dev без пересборки. Сравнивает SHA-256 и содержимое файлов. | [Сравнение](report/pro08.txt) |
+| [PRO 09. Конвейер](pro09-pipeline/pipeline.sh) | Последовательно запускает публикацию, установку и проверку версии. | [1.3.0 и 9.9.9](report/pro09.txt) |
+| [PRO 10. GitHub Actions](pro10-ci/publish.yml) | Автоматически собирает архив при отправке изменений в main. | [Публикация сборки 16](report/pro10.txt) |
 
-Откройте [Проверка Artifactory OSS](https://github.com/ssamatyya1/artifactory-homework-2/actions/workflows/lab.yml) в разделе Actions и выберите **Run workflow**. Для запуска нужны права на запись. Без них можно изучить готовые результаты по ссылкам ниже или запустить проверку в своей копии репозитория. Стенд создается на чистой машине Ubuntu. [Docker Compose](docker-compose.yml) запускает PostgreSQL и Artifactory OSS. [setup.sh](setup.sh) и [configure.py](configure.py) используют стандартные [дескрипторы конфигурации JFrog](https://docs.jfrog.com/installation/docs/artifactory-configuration-descriptors). Пароли стенда создаются на один запуск. Адрес localhost принадлежит временной машине. После завершения проверки сервер удаляется.
+В каталоге [report](report/) лежат журналы команд и оригинальные снимки интерфейса. В том числе можно открыть [список созданных репозиториев](report/ready-repos.png), [состав myapp-all](report/myapp-all.png), [карточку 1.2.0 в prod](report/production.png) и [сборку 16 в JFrog](report/ci16.png). В PDF приведены фрагменты снимков в исходных цветах. Строки с `$` обозначают команды. Пароли в файлы отчета не записаны.
 
-[lab.sh](lab.sh) выполняет задания по порядку. Он готовит номера версий, проверяет отказы при неверном пароле, отсутствии ART_PASSWORD и запросе неподготовленной версии 9.9.9. [capture.py](capture.py) сохраняет снимки кеша в артефакт запуска.
+## Настройки локального стенда
 
-Для общего сервера задайте три секрета репозитория. Укажите ART_URL до /artifactory без завершающего слеша, ART_USER и ART_PASSWORD. При отсутствии всех трех значений pro10 использует изолированный учебный сервер. Частичная конфигурация считается ошибкой.
+- **PRO 01.** Перед очисткой я сохранил копии архивов. Дополнительный файл из задания 14 перенесен в `myapp-local/backup-task14/1.0.1-checked/` после сравнения SHA-256. Далее в `myapp-local/myapp/` добавлялись версии из следующих заданий.
+- **PRO 04.** В меню Administration / User Management создан пользователь developer. Разрешение myapp-dev действует только на [myapp-local](report/local.png). Установлены [Read и Deploy/Cache](report/rights.png). При выборе Deploy/Cache интерфейс также отмечает Annotate. Удаление и перезапись запрещены.
+- **PRO 05.** В Git Bash на Windows сценарий запускает проверку прав Linux внутри локального контейнера artifactory через `docker exec`. Временный домашний каталог удаляется при выходе.
+- **PRO 06.** Удаленный репозиторий Maven `maven-central` обращается к `https://repo1.maven.org/maven2`. После запроса зависимость видна в [дереве кеша](report/cache.png).
+- **PRO 07.** В виртуальном репозитории Maven `myapp-all` объединены локальный `myapp-maven-local` и удаленный `maven-central`. Для этого создан отдельный локальный репозиторий Maven. Исходный `myapp-local` имеет тип Generic.
+- **PRO 08.** В Administration / Repositories созданы два локальных репозитория Generic для проверенной и рабочей сборки, `myapp-dev-local` и `myapp-prod-local`.
 
-Локальные Bash-сценарии используют curl, jq, tar и GNU coreutils. В pro02 номер переданного релиза должен совпадать с pro02-publish/myapp/VERSION. Приложение в [pro02-publish/myapp](pro02-publish/myapp/) взято из task06 первого ДЗ. В main.py хранится код, в VERSION - номер релиза. Проверка lab.sh меняет эти файлы только в рабочей копии на временной машине. Сценарий очистки применяйте только к предназначенному для нее хранилищу.
+## Запуск в Git Bash
 
-
-### Запуск в Git Bash
-
-Для локального запуска нужны работающий сервер, настроенный репозиторий myapp-local и программа jq в PATH. Пример для публикации текущей версии из файла VERSION в учебное хранилище приведен ниже. Переменная PASSWORD должна быть задана в этом же сеансе.
+Потребуются Bash, curl, jq, tar, sha256sum и доступ к локальному Artifactory. В примере пароль вводится в терминале без отображения. Команды выполняются из корня проекта.
 
 ```bash
-export ART_URL=http://localhost:8081/artifactory
+export ART_URL=http://127.0.0.2:8081/artifactory
 export ART_USER=admin
-export ART_PASSWORD="${PASSWORD:?Задайте PASSWORD в текущем сеансе}"
+read -rsp 'Пароль Artifactory: ' ART_PASSWORD
+echo
+export ART_PASSWORD
 curl -fsS "$ART_URL/api/system/ping"
-bash pro02-publish/publish.sh "$(cat pro02-publish/myapp/VERSION)"
+bash pro06-remote/cache.sh
+bash pro07-virtual/check.sh
 bash pro03-deploy/deploy.sh
+unset ART_PASSWORD
 ```
 
-Перед запуском PRO 09 с аргументом 1.3.0 подготовьте в myapp исходники той же версии. В автоматической проверке это делает функция prepare в lab.sh. Не запускайте PRO 01 на постоянном хранилище с нужными архивами.
+**Повторный запуск.** Сценарий очистки удаляет старые каталоги формата X.Y.Z. Запускайте его только после резервного копирования. Для PRO 04 нужен отдельный пароль `DEV_PASSWORD` и свободный тестовый путь `developer-test/`. В репозитории сохранены исходники 1.3.0 из PRO 09. В PRO 02, 08 и 09 перед запуском укажите нужную версию в [VERSION](pro02-publish/myapp/VERSION) и обновите [main.py](pro02-publish/myapp/main.py). Для повторной публикации выбирайте свободный номер версии. Номер сборки Actions состоит из одного числа и не участвует в сортировке версий X.Y.Z.
 
-## Права доступа в PRO 04
+## Публикация из GitHub Actions
 
-[ui.py](pro04-permissions/ui.py) открывает веб-интерфейс Artifactory в Chrome на машине GitHub Actions. В разделе User Management сценарий создает пользователя `developer` и разрешение `myapp-dev` для `myapp-local`. Выбраны Read и Deploy/Cache. При этом Artifactory автоматически отметил Annotate. Право Delete/Overwrite остается выключенным, чтобы при ошибке сборки можно было вернуться к предыдущему выпуску.
+[Действующий workflow](.github/workflows/publish.yml) совпадает с файлом в `pro10-ci`. Команда `tar -czf` упаковывает приложение. При наличии доступного сервера и секретов `ART_URL`, `ART_USER`, `ART_PASSWORD` команда `curl -T` отправляет архив и проверяет код HTTP 201.
 
-[check.sh](pro04-permissions/check.sh) от имени `developer` загружает файл `developer-test/test.txt` и пытается его удалить. Ожидаемые ответы - HTTP 201 и HTTP 403. После проверки администратор удаляет тестовый каталог. На общем сервере для публикации лучше использовать отдельного пользователя с ограниченными правами. Для создания и очистки временного стенда используется администратор.
-
-## Подтверждение результатов
-
-- [Запуск заданий PRO 01-09](https://github.com/ssamatyya1/artifactory-homework-2/actions/runs/51031933206)
-- [PRO 10. Успешная публикация myapp-2.tar.gz](https://github.com/ssamatyya1/artifactory-homework-2/actions/runs/50901493566/job/157122853015)
-- [Репозиторий для разрешения myapp-dev](report/local.png)
-- [Права developer](report/rights.png)
-- [Дерево кеша в Artifactory](report/cache.png)
-
-В папке report файлы pro01.txt - pro10.txt содержат выдержки из журналов GitHub Actions. В отчете они открыты в браузере на темном фоне. Полные исходные файлы доступны по ссылкам в таблице.
+Облачный исполнитель GitHub Actions не имеет прямого доступа к локальному адресу JFrog. Для [сборки 16](https://github.com/ssamatyya1/artifactory-homework-2/actions/runs/51039915728) я скачал артефакт из Actions, извлек из ZIP готовый файл `myapp-16.tar.gz` и сверил SHA-256 с журналом. Затем запустил [publish-local.sh](pro10-ci/publish-local.sh) в Git Bash с учетными данными developer. Сценарий принимает номер сборки, загружает архив и повторно считает SHA-256 после скачивания. Пароли локального стенда не передавались в GitHub.

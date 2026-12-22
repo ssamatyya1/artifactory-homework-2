@@ -1,7 +1,11 @@
-$ bash lab.sh 01
+$ bash pro01-cleanup/cleanup.sh
 Найдено версий: 5. Оставляем 2.
 Удалено: 1.0.0
 Удалено: 1.0.1
 Удалено: 1.0.2
 /1.0.3
 /1.0.4
+$ curl -s -u admin:*** "$ART_URL/api/storage/myapp-local/myapp/" | grep uri
+    "uri" : "/1.0.3",
+    "uri" : "/1.0.4",
+  "uri" : "http://127.0.0.2:8081/artifactory/api/storage/myapp-local/myapp"

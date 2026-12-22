@@ -1,5 +1,6 @@
-$ bash lab.sh 02
+$ bash pro02-publish/publish.sh 1.1.0
 Опубликовано: myapp-local/myapp/1.1.0/myapp-1.1.0.tar.gz (HTTP 201)
-SHA-256 совпадает: a9504096d46148f8306a1ddb2b4963f3bb8f4cb8cae4fa0ff190521b79b88d79
+SHA-256 совпадает: 176a08df1277549a00e615f7d51ac3243ba5d3964f48c503cc547017c09ef5eb
+Проверка с неверным паролем
 Ошибка публикации: HTTP 401
 Код выхода: 1

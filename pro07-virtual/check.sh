@@ -9,5 +9,4 @@ REPO=${REPO:-myapp-local}
 auth=(-u "$ART_USER:$PASSWORD")
 jar=junit/junit/4.13.2/junit-4.13.2.jar
 curl -fsS "${auth[@]}" "$ART_URL/myapp-all/$jar" -o /dev/null \
-  -w 'myapp-all: HTTP %{http_code}, %{size_download} байт\n'
-
+  -w 'myapp-all: HTTP %{http_code}, %{size_download} bytes\n'
