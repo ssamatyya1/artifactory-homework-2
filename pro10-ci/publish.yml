@@ -7,34 +7,32 @@ permissions:
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-    env:
-      ART_URL: ${{ secrets.ART_URL }}
-      ART_USER: ${{ secrets.ART_USER }}
-      ART_PASSWORD: ${{ secrets.ART_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-      - name: Подготовить приложение
+      - name: Собрать архив
         run: |
           mkdir myapp
           cp pro02-publish/myapp/main.py myapp/
           echo "$GITHUB_RUN_NUMBER" > myapp/VERSION
-      - name: Упаковать и проверить архив
-        run: |
           tar -czf "myapp-$GITHUB_RUN_NUMBER.tar.gz" -C myapp .
           tar -tzf "myapp-$GITHUB_RUN_NUMBER.tar.gz"
-      - name: Сохранить архив сборки
+          sha256sum "myapp-$GITHUB_RUN_NUMBER.tar.gz"
+      - name: Сохранить архив для локального Artifactory
         uses: actions/upload-artifact@v4
         with:
           name: myapp-${{ github.run_number }}
           path: myapp-*.tar.gz
-      - name: Создать временный OSS при отсутствии общего сервера
-        if: env.ART_URL == '' && env.ART_USER == '' && env.ART_PASSWORD == ''
+      - name: Публикация при наличии общего сервера
+        env:
+          ART_URL: ${{ secrets.ART_URL }}
+          ART_USER: ${{ secrets.ART_USER }}
+          ART_PASSWORD: ${{ secrets.ART_PASSWORD }}
         run: |
-          bash setup.sh
-          echo "ART_USER=admin" >> "$GITHUB_ENV"
-          echo "ART_URL=http://localhost:8081/artifactory" >> "$GITHUB_ENV"
-      - name: Опубликовать в Artifactory
-        run: |
+          set -euo pipefail
+          if [[ -z "$ART_URL$ART_USER$ART_PASSWORD" ]]; then
+            echo "Для локального сервера - pro10-ci/publish-local.sh"
+            exit 0
+          fi
           : "${ART_URL:?}" "${ART_USER:?}" "${ART_PASSWORD:?}"
           file="myapp-$GITHUB_RUN_NUMBER.tar.gz"
           code=$(curl -sS -o /dev/null -w '%{http_code}' \
@@ -42,5 +40,3 @@ jobs:
             "$ART_URL/myapp-local/myapp/$GITHUB_RUN_NUMBER/$file")
           echo "HTTP $code"
           [[ "$code" == 201 ]]
-          echo "Опубликовано: $file"
-
